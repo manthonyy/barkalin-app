@@ -21,51 +21,47 @@
             <p>Silakan hubungi kami melalui informasi berikut atau kunjungi fasilitas operasional kami.</p>
 
             <div class="contact-information__items">
-                @if (config('barkalin.office_address'))
-                    <section>
-                        <span class="contact-information__index">01</span>
-                        <div>
-                            <h3>Kantor Pusat</h3>
-                            <address>{{ config('barkalin.office_address') }}</address>
-                        </div>
-                    </section>
-                @endif
-                @if (config('barkalin.stockpile_address'))
-                    <section>
-                        <span class="contact-information__index">02</span>
-                        <div>
-                            <h3>Stockpile</h3>
-                            <address>{{ config('barkalin.stockpile_address') }}</address>
-                        </div>
-                    </section>
-                @endif
-                @if (config('barkalin.phone') && config('barkalin.phone_tel'))
-                    <section>
-                        <span class="contact-information__index">03</span>
-                        <div>
-                            <h3>Telepon</h3>
-                            <a href="tel:{{ config('barkalin.phone_tel') }}">{{ config('barkalin.phone') }}</a>
-                        </div>
-                    </section>
-                @endif
-                @if (config('barkalin.fax'))
+                <section>
+                    <span class="contact-information__index">01</span>
+                    <div>
+                        <h3>Kantor Pusat</h3>
+                        <address>{{ $contact->office_address ?? config('barkalin.office_address') }}</address>
+                    </div>
+                </section>
+                <section>
+                    <span class="contact-information__index">02</span>
+                    <div>
+                        <h3>Stockpile</h3>
+                        <address>{{ $contact->stockpile_address ?? config('barkalin.stockpile_address') }}</address>
+                    </div>
+                </section>
+                <section>
+                    <span class="contact-information__index">03</span>
+                    <div>
+                        <h3>Telepon</h3>
+                        <a href="tel:{{ $contact->phone_tel ?? config('barkalin.phone_tel') }}">
+                            {{ $contact->phone ?? config('barkalin.phone') }}
+                        </a>
+                    </div>
+                </section>
+                @if (($contact->fax ?? config('barkalin.fax')))
                     <section>
                         <span class="contact-information__index">04</span>
                         <div>
                             <h3>Fax</h3>
-                            <span>{{ config('barkalin.fax') }}</span>
+                            <span>{{ $contact->fax ?? config('barkalin.fax') }}</span>
                         </div>
                     </section>
                 @endif
-                @if (config('barkalin.email'))
-                    <section>
-                        <span class="contact-information__index">05</span>
-                        <div>
-                            <h3>Email Resmi</h3>
-                            <a href="mailto:{{ config('barkalin.email') }}">{{ config('barkalin.email') }}</a>
-                        </div>
-                    </section>
-                @endif
+                <section>
+                    <span class="contact-information__index">05</span>
+                    <div>
+                        <h3>Email Resmi</h3>
+                        <a href="mailto:{{ $contact->email ?? config('barkalin.email') }}">
+                            {{ $contact->email ?? config('barkalin.email') }}
+                        </a>
+                    </div>
+                </section>
             </div>
         </aside>
 
@@ -75,16 +71,14 @@
             <p>
                 Untuk permohonan spesifikasi batubara, pengujian mutu kalori, atau penawaran pasokan industri berskala besar, silakan hubungi perwakilan kami secara langsung melalui saluran komunikasi resmi di bawah ini.
             </p>
-            
+
             <div style="margin-top: 32px; display: flex; flex-direction: column; gap: 16px;">
-                <a href="mailto:{{ config('barkalin.email') }}" class="btn btn--accent" style="justify-content: center;">
-                    Kirim Email ke {{ config('barkalin.email') }} <span aria-hidden="true">→</span>
+                <a href="mailto:{{ $contact->email ?? config('barkalin.email') }}" class="btn btn--accent" style="justify-content: center;">
+                    Kirim Email ke {{ $contact->email ?? config('barkalin.email') }} <span aria-hidden="true">→</span>
                 </a>
-                @if (config('barkalin.phone_tel'))
-                    <a href="tel:{{ config('barkalin.phone_tel') }}" class="btn btn--outline" style="justify-content: center;">
-                        Hubungi via Telepon ({{ config('barkalin.phone') }})
-                    </a>
-                @endif
+                <a href="tel:{{ $contact->phone_tel ?? config('barkalin.phone_tel') }}" class="btn btn--outline" style="justify-content: center;">
+                    Hubungi via Telepon ({{ $contact->phone ?? config('barkalin.phone') }})
+                </a>
             </div>
         </div>
     </div>

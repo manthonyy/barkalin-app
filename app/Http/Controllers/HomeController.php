@@ -13,7 +13,8 @@ class HomeController extends Controller
     {
         $coalGrades = CoalGrade::where('active', true)->get();
         $facilities = Facility::where('active', true)->orderBy('number')->get();
-        $clientPartners = ClientPartner::where('active', true)->orderBy('sort_order')->get();
+        // Paginate 4 per page sesuai slide Searching & Pagination
+        $clientPartners = ClientPartner::where('active', true)->orderBy('sort_order')->paginate(4);
 
         return view('home', [
             'coalGrades' => $coalGrades,

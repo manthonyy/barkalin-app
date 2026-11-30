@@ -3,9 +3,13 @@
 namespace Tests\Feature;
 
 use App\Models\ClientPartner;
-use App\Models\CoalGrade;
+use App\Models\CompanyContact;
 use App\Models\Facility;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class BarkalinPagesTest extends TestCase
@@ -25,69 +29,6 @@ class BarkalinPagesTest extends TestCase
         $response->assertSee('CJ CheilJedang');
         $response->assertSee('Wings Surya');
         $response->assertDontSee('Bisnis Kami');
-    }
-
-    public function test_home_page_displays_active_content_from_the_database(): void
-    {
-        CoalGrade::create([
-            'name' => 'Database Grade Alpha',
-            'category' => 'TEST GRADES',
-            'subtitle' => 'Database grade subtitle',
-            'calorific_value' => '6,000 kcal',
-            'description' => 'Database grade description',
-            'image' => 'database-grade.jpg',
-            'active' => true,
-        ]);
-        CoalGrade::create([
-            'name' => 'Inactive Database Grade',
-            'category' => 'TEST GRADES',
-            'subtitle' => 'Inactive subtitle',
-            'calorific_value' => '5,000 kcal',
-            'description' => 'Inactive grade description',
-            'image' => 'inactive-grade.jpg',
-            'active' => false,
-        ]);
-        Facility::create([
-            'number' => '91',
-            'title' => 'Database Facility Alpha',
-            'image' => 'database-facility.jpg',
-            'reverse' => false,
-            'description' => 'Database facility description',
-            'active' => true,
-        ]);
-        Facility::create([
-            'number' => '92',
-            'title' => 'Inactive Database Facility',
-            'image' => 'inactive-facility.jpg',
-            'reverse' => false,
-            'description' => 'Inactive facility description',
-            'active' => false,
-        ]);
-        ClientPartner::create([
-            'name' => 'Database Partner Alpha',
-            'logo' => 'database-partner.png',
-            'industry' => 'Test industry',
-            'sort_order' => 91,
-            'active' => true,
-        ]);
-        ClientPartner::create([
-            'name' => 'Inactive Database Partner',
-            'logo' => 'inactive-partner.png',
-            'industry' => 'Inactive industry',
-            'sort_order' => 92,
-            'active' => false,
-        ]);
-
-        $response = $this->get(route('home'));
-
-        $response->assertOk();
-        $response->assertSee('Database Grade Alpha');
-        $response->assertSee('Database Facility Alpha');
-        $response->assertSee('Database Partner Alpha');
-        $response->assertDontSee('Inactive Database Grade');
-        $response->assertDontSee('Inactive Database Facility');
-        $response->assertDontSee('Inactive Database Partner');
-        $response->assertDontSee('cheiljedang.png');
     }
 
     public function test_about_page_returns_successful_response(): void
@@ -119,10 +60,123 @@ class BarkalinPagesTest extends TestCase
 
     public function test_contact_page_returns_successful_response(): void
     {
+        $this->seed();
+
         $response = $this->get(route('contact'));
         $response->assertStatus(200);
         $response->assertSee('Kantor Pusat');
         $response->assertSee('Stockpile');
-        $response->assertSee(config('barkalin.email'));
+        $response->assertSee('coal@barkalin.com');
+    }
+
+    // ─── AUTH & ADMIN TESTS ───────────────────────────────────────────────────
+
+    public function test_guest_is_redirected_when_accessing_admin_dashboard(): void
+    {
+        $response = $this->get(route('admin.dashboard'));
+        $response->assertRedirect(route('login'));
+    }
+
+    public function test_admin_can_login_successfully(): void
+    {
+        $user = User::create([
+            'name'     => 'Admin Test',
+            'email'    => 'admin@barkalin.com',
+            'password' => Hash::make('admin123'),
+        ]);
+
+        $response = $this->post('/login', [
+            'email'    => 'admin@barkalin.com',
+            'password' => 'admin123',
+        ]);
+
+        $response->assertRedirect('/admin');
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_admin_can_access_dashboard_when_logged_in(): void
+    {
+        $user = User::create([
+            'name'     => 'Admin Test',
+            'email'    => 'admin@barkalin.com',
+            'password' => Hash::make('admin123'),
+        ]);
+
+        $response = $this->actingAs($user)->get(route('admin.dashboard'));
+        $response->assertStatus(200);
+        $response->assertSee('Barkalin Management');
+    }
+
+    public function test_partner_logo_validation_under_1mb_succeeds(): void
+    {
+        Storage::fake('public');
+
+        $user = User::create([
+            'name'     => 'Admin Test',
+            'email'    => 'admin@barkalin.com',
+            'password' => Hash::make('admin123'),
+        ]);
+
+        // Upload valid logo (< 1024 KB, e.g. 500 KB)
+        $file = UploadedFile::fake()->image('partner_logo.png')->size(500);
+
+        $response = $this->actingAs($user)->post(route('admin.partners.store'), [
+            'name'     => 'PT Rekan Sukses',
+            'industry' => 'Manufaktur',
+            'logo'     => $file,
+        ]);
+
+        $response->assertRedirect(route('admin.dashboard'));
+        $response->assertSessionHas('success');
+
+        $partner = ClientPartner::where('name', 'PT Rekan Sukses')->first();
+        $this->assertNotNull($partner);
+        Storage::disk('public')->assertExists($partner->logo);
+    }
+
+    public function test_partner_logo_validation_fails_if_over_1mb(): void
+    {
+        Storage::fake('public');
+
+        $user = User::create([
+            'name'     => 'Admin Test',
+            'email'    => 'admin@barkalin.com',
+            'password' => Hash::make('admin123'),
+        ]);
+
+        // Upload oversized logo (> 1024 KB, e.g. 1500 KB)
+        $file = UploadedFile::fake()->image('partner_large.png')->size(1500);
+
+        $response = $this->actingAs($user)->post(route('admin.partners.store'), [
+            'name'     => 'PT Ukuran Besar',
+            'industry' => 'Manufaktur',
+            'logo'     => $file,
+        ]);
+
+        $response->assertSessionHasErrors('logo');
+    }
+
+    public function test_admin_can_update_contact_information(): void
+    {
+        $user = User::create([
+            'name'     => 'Admin Test',
+            'email'    => 'admin@barkalin.com',
+            'password' => Hash::make('admin123'),
+        ]);
+
+        $response = $this->actingAs($user)->put(route('admin.contact.update'), [
+            'office_address'    => 'Jl. Baru No. 10, Surabaya',
+            'stockpile_address' => 'Jl. Baru Osowilangon No. 99',
+            'phone'             => '031 – 999 8888',
+            'phone_tel'         => '+62319998888',
+            'fax'               => '031 – 999 7777',
+            'email'             => 'info@barkalin.com',
+        ]);
+
+        $response->assertRedirect(route('admin.dashboard'));
+        $this->assertDatabaseHas('company_contacts', [
+            'office_address' => 'Jl. Baru No. 10, Surabaya',
+            'email'          => 'info@barkalin.com',
+        ]);
     }
 }

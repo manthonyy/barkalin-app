@@ -1,8 +1,19 @@
+@php
+    $contactInfo = \App\Models\CompanyContact::first();
+    $officeAddress = $contactInfo->office_address ?? config('barkalin.office_address');
+    $stockpileAddress = $contactInfo->stockpile_address ?? config('barkalin.stockpile_address');
+    $phone = $contactInfo->phone ?? config('barkalin.phone');
+    $phoneTel = $contactInfo->phone_tel ?? config('barkalin.phone_tel');
+    $fax = $contactInfo->fax ?? config('barkalin.fax');
+    $email = $contactInfo->email ?? config('barkalin.email');
+@endphp
+
 <footer class="footer">
     <div class="container footer__grid">
         <div>
             <a class="footer__brand home-footer__brand" href="{{ route('home') }}">
-                <img src="{{ asset('images/barkalin-logo.png') }}" alt="{{ config('barkalin.name') }}">
+                <img src="{{ asset('images/logobarkalin.png') }}" alt="">
+                <span>{{ config('barkalin.name') }}</span>
             </a>
             <p class="footer__muted">Kegiatan usaha di bidang pertambangan dan energi{{ config('barkalin.founded') ? ', didirikan pada ' . config('barkalin.founded') : '' }}.</p>
             <a href="{{ route('contact') }}" class="btn btn--gold home-footer__contact">Hubungi Kami <span aria-hidden="true">→</span></a>
@@ -18,22 +29,22 @@
         </nav>
         <address>
             <h2 class="footer__title">Kontak</h2>
-            @if (config('barkalin.office_address'))
-                <p><strong>Kantor</strong><br>{{ config('barkalin.office_address') }}</p>
+            @if ($officeAddress)
+                <p><strong>Kantor</strong><br>{{ $officeAddress }}</p>
             @endif
-            @if (config('barkalin.stockpile_address'))
-                <p><strong>Stockpile</strong><br>{{ config('barkalin.stockpile_address') }}</p>
+            @if ($stockpileAddress)
+                <p><strong>Stockpile</strong><br>{{ $stockpileAddress }}</p>
             @endif
-            @if (config('barkalin.phone') || config('barkalin.fax') || config('barkalin.email'))
+            @if ($phone || $fax || $email)
                 <p>
-                    @if (config('barkalin.phone') && config('barkalin.phone_tel'))
-                        Telp: <a href="tel:{{ config('barkalin.phone_tel') }}">{{ config('barkalin.phone') }}</a><br>
+                    @if ($phone && $phoneTel)
+                        Telp: <a href="tel:{{ $phoneTel }}">{{ $phone }}</a><br>
                     @endif
-                    @if (config('barkalin.fax'))
-                        Fax: {{ config('barkalin.fax') }}<br>
+                    @if ($fax)
+                        Fax: {{ $fax }}<br>
                     @endif
-                    @if (config('barkalin.email'))
-                        <a href="mailto:{{ config('barkalin.email') }}">{{ config('barkalin.email') }}</a>
+                    @if ($email)
+                        <a href="mailto:{{ $email }}">{{ $email }}</a>
                     @endif
                 </p>
             @endif

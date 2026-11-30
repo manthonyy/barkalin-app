@@ -5,38 +5,24 @@
 @section('body_class', 'home-page')
 
 @section('content')
-<section
-    class="hero home-hero"
-    style="--hero-background-image: url('{{ asset('images/barkalin-hero1.jpg') }}')"
->
-    <div class="container hero__content home-hero__content">
-        <h1 data-reveal>Bergerak Bersama Membangun Energi untuk Masa Depan.</h1>
-        <div class="home-hero__lower">
-            <dl class="home-hero__stats" aria-label="Informasi perusahaan">
-                <div data-reveal>
-                    <dt>2011</dt>
-                    <dd>Tahun berdiri</dd>
-                </div>
-                <div data-reveal>
-                    <dt>3</dt>
-                    <dd>Kegiatan utama</dd>
-                </div>
-                <div data-reveal>
-                    <dt>Surabaya</dt>
-                    <dd>Kantor pusat</dd>
-                </div>
-            </dl>
-            <p data-reveal>
-                CV Barkalin Artha Prima merupakan perusahaan yang bergerak di bidang pertambangan dan energi,
-                berkomitmen menghadirkan solusi yang mendukung kebutuhan industri.
-            </p>
+<section class="hero home-hero">
+    <div class="container hero__content">
+        <span class="eyebrow">ENERGY · MINING · COMMODITIES</span>
+        <h1>Solusi Terpercaya untuk Masa Depan Energi</h1>
+        <p>
+            CV Barkalin Artha Prima berkomitmen untuk menghadirkan solusi di bidang pertambangan dan energi
+            dengan mengutamakan profesionalisme, kualitas, dan kemitraan jangka panjang.
+        </p>
+        <div class="hero__actions">
+            <a href="{{ route('operations') }}" class="btn btn--gold">Jelajahi Operasional Kami</a>
+            <a href="{{ route('about') }}" class="btn btn--outline">Tentang Kami</a>
         </div>
     </div>
 </section>
 
-<section class="section home-about" id="tentang-kami">
+<section class="section home-about">
     <div class="container home-about__grid">
-        <div class="home-about__content" data-reveal>
+        <div class="home-about__content">
             <span class="eyebrow">TENTANG KAMI</span>
             <h2>Mitra untuk masa depan energi yang bertanggung jawab.</h2>
             <p>
@@ -46,27 +32,22 @@
                 mendirikan CV Barkalin Artha Prima, sebuah kegiatan usaha yang bergerak khusus di bidang
                 pertambangan dan energy.
             </p>
-            <a href="{{ route('about') }}" class="btn btn--accent home-about__link">
-                Tentang Kami Selengkapnya <span aria-hidden="true">→</span>
-            </a>
+            <a href="{{ route('about') }}" class="text-link">Selengkapnya tentang kami <span aria-hidden="true">→</span></a>
         </div>
-        <figure class="home-about__visual" data-reveal>
-            <img
-                class="home-about__image"
-                src="{{ asset('images/barkalin-hero.jpg') }}"
-                alt="Truk tambang bekerja di area pertambangan"
-                loading="eager"
-            >
-        </figure>
+        <img
+            class="home-about__image"
+            src="{{ asset('images/barkalin-hero.jpg') }}"
+            alt="Alat berat bekerja di area pertambangan"
+            loading="lazy"
+        >
     </div>
 </section>
 
 <section class="section home-grades">
     <div class="container">
-        <div class="home-section-heading" data-reveal>
+        <div class="home-section-heading">
             <span class="eyebrow">GRADE BATU BARA</span>
             <h2>Tersedia dalam Berbagai Grade Sesuai Kebutuhan Industri</h2>
-            <p>Kenali kategori produk kami dan temukan informasi yang sesuai dengan kebutuhan operasional Anda.</p>
         </div>
         <div class="home-grade-grid">
             @foreach ($coalGrades as $grade)
@@ -84,9 +65,8 @@
                     data-title="{{ $grade->name }}"
                     data-category="{{ $grade->category }}"
                     data-image="{{ asset('images/' . $grade->image) }}"
-                    data-grade-details="{{ json_encode($details, JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP) }}"
+                    data-grade-details="{{ json_encode($details) }}"
                     aria-label="Lihat detail {{ $grade->name }}"
-                    data-reveal
                 >
                     <img src="{{ asset('images/' . $grade->image) }}" alt="{{ $grade->name }}" loading="lazy">
                     <span class="home-image-card__overlay">
@@ -101,7 +81,7 @@
 
 <section class="section home-services">
     <div class="container">
-        <div class="home-section-heading home-activities__intro" data-reveal>
+        <div class="home-section-heading home-activities__intro">
             <span class="eyebrow">KEGIATAN KAMI</span>
             <h2>Proses yang Mendukung Kualitas dan Keandalan</h2>
             <p>
@@ -112,9 +92,14 @@
         </div>
         <div class="home-activities__list">
             @foreach ($activities as $activity)
-                <article class="home-activity{{ $activity->reverse ? ' home-activity--reverse' : '' }}" data-reveal>
+                @php
+                    $activityImageUrl = str_starts_with($activity->image, 'operations/') 
+                        ? asset('storage/' . $activity->image) 
+                        : asset('images/' . $activity->image);
+                @endphp
+                <article class="home-activity{{ $activity->reverse ? ' home-activity--reverse' : '' }}">
                     <img
-                        src="{{ asset('images/' . $activity->image) }}"
+                        src="{{ $activityImageUrl }}"
                         alt="{{ $activity->title }}"
                         loading="lazy"
                     >
@@ -155,18 +140,29 @@
 
 <section class="section home-clients">
     <div class="container">
-        <div class="home-section-heading" data-reveal>
+        <div class="home-section-heading">
             <span class="eyebrow">OUR CLIENTS</span>
             <h2>Trusted by Leading Companies</h2>
-            <p>Dipercaya oleh mitra dari beragam sektor industri.</p>
         </div>
         <div class="home-client-list" aria-label="Logo klien">
             @foreach ($clientPartners as $client)
-                <div class="home-client-logo" title="{{ $client->name }}{{ $client->industry ? ' - ' . $client->industry : '' }}" data-reveal>
-                    <img src="{{ asset('images/' . $client->logo) }}" alt="{{ $client->name }}" loading="lazy">
+                @php
+                    $clientLogoUrl = str_starts_with($client->logo, 'partners/') 
+                        ? asset('storage/' . $client->logo) 
+                        : asset('images/' . $client->logo);
+                @endphp
+                <div class="home-client-logo" title="{{ $client->name }}{{ $client->industry ? ' - ' . $client->industry : '' }}">
+                    <img src="{{ $clientLogoUrl }}" alt="{{ $client->name }}" loading="lazy">
                 </div>
             @endforeach
         </div>
+
+        {{-- Pagination links --}}
+        @if ($clientPartners->hasPages())
+            <div style="margin-top: 32px; display: flex; justify-content: center;">
+                {{ $clientPartners->links() }}
+            </div>
+        @endif
     </div>
 </section>
 @endsection

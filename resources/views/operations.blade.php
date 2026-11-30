@@ -32,9 +32,14 @@
 <section class="operations-activities">
     <div class="container">
         @foreach ($facilities as $facility)
+            @php
+                $facilityImageUrl = str_starts_with($facility->image, 'operations/') 
+                    ? asset('storage/' . $facility->image) 
+                    : asset('images/' . $facility->image);
+            @endphp
             <article class="operations-activity{{ $facility->reverse ? ' operations-activity--reverse' : '' }}" data-reveal>
                 <div class="operations-activity__image">
-                    <img src="{{ asset('images/' . $facility->image) }}" alt="{{ $facility->title }}" loading="lazy">
+                    <img src="{{ $facilityImageUrl }}" alt="{{ $facility->title }}" loading="lazy">
                     <span>{{ $facility->number }}</span>
                 </div>
                 <div class="operations-activity__content">

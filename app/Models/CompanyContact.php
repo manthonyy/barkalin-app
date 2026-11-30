@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class CompanyContact extends Model
+{
+    /** @use HasFactory<\Database\Factories\CompanyContactFactory> */
+    use HasFactory;
+
+    protected $fillable = [
+        'office_address',
+        'stockpile_address',
+        'phone',
+        'phone_tel',
+        'fax',
+        'email',
+    ];
+}
