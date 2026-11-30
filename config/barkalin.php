@@ -22,7 +22,7 @@ return [
     'inquiry_to' => env('BARKALIN_INQUIRY_TO', 'coal@barkalin.com'),
 
     'images' => [
-        'hero' => '/images/barkalin-hero.jpg',
+        'hero' => '/images/barkalin-hero1.jpg',
     ],
 
     'process' => [

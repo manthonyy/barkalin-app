@@ -6,16 +6,24 @@
 
 @section('content')
 <section class="hero home-hero">
-    <div class="container hero__content">
-        <span class="eyebrow">ENERGY · MINING · COMMODITIES</span>
-        <h1>Solusi Terpercaya untuk Masa Depan Energi</h1>
-        <p>
-            CV Barkalin Artha Prima berkomitmen untuk menghadirkan solusi di bidang pertambangan dan energi
-            dengan mengutamakan profesionalisme, kualitas, dan kemitraan jangka panjang.
-        </p>
-        <div class="hero__actions">
-            <a href="{{ route('operations') }}" class="btn btn--gold">Jelajahi Operasional Kami</a>
-            <a href="{{ route('about') }}" class="btn btn--outline">Tentang Kami</a>
+    <div class="container hero__content home-hero__content">
+        <h1>Bergerak Bersama Membangun Energi untuk<br>Masa Depan.</h1>
+        <div class="home-hero__lower">
+            <dl class="home-hero__stats">
+                <div>
+                    <dt>2011</dt>
+                    <dd>Tahun berdiri</dd>
+                </div>
+                <div>
+                    <dt>{{ $activities->count() }}</dt>
+                    <dd>Kegiatan utama</dd>
+                </div>
+                <div>
+                    <dt>Surabaya</dt>
+                    <dd>Kantor pusat</dd>
+                </div>
+            </dl>
+            <p>CV Barkalin Artha Prima merupakan perusahaan yang bergerak di bidang pertambangan dan energi, berkomitmen menghadirkan solusi yang mendukung kebutuhan industri.</p>
         </div>
     </div>
 </section>

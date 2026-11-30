@@ -31,6 +31,8 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
 
     // Operations / Services Update
+    Route::post('/operations', [AdminDashboardController::class, 'storeOperation'])
+        ->name('admin.operations.store');
     Route::put('/operations/{facility}', [AdminDashboardController::class, 'updateOperation'])
         ->name('admin.operations.update');
 

@@ -130,47 +130,75 @@
             <div style="margin-bottom: 20px;">
                 <span class="eyebrow" style="color: var(--color-gold);">BAGIAN 2</span>
                 <h2 style="color: #fff; font-size: 1.4rem; margin: 4px 0 0;">Company Services / Operations</h2>
-                <p style="color: #8b9296; font-size: 0.88rem; margin-top: 4px;">Perbarui judul, teks deskripsi, dan foto kegiatan operasional (Maksimal file &lt; 1 MB)</p>
+                <p style="color: #8b9296; font-size: 0.88rem; margin-top: 4px;">Kelola tahapan kegiatan operasional (Maksimal file &lt; 1 MB)</p>
             </div>
 
-            <div style="display: flex; flex-direction: column; gap: 24px;">
-                @foreach ($facilities as $facility)
+            <details style="margin-bottom: 20px;">
+                <summary class="btn btn--gold" style="display: inline-flex; cursor: pointer; list-style: none; font-size: 0.88rem; padding: 9px 18px;">+ Tambah Tahap</summary>
+                <form action="{{ route('admin.operations.store') }}" method="POST" enctype="multipart/form-data" style="margin-top: 16px; background: #121517; padding: 20px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
+                    @csrf
+                    <p style="color: #9ca3af; font-size: 0.82rem; margin: 0 0 14px;">Nomor tahap akan dibuat otomatis.</p>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+                        <div>
+                            <label style="display: block; color: #9ca3af; font-size: 0.82rem; margin-bottom: 6px;">Judul Tahap *</label>
+                            <input type="text" name="title" value="{{ old('title') }}" required maxlength="255" style="width: 100%; padding: 10px; background: #1a1e21; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; color: #fff; font-size: 0.9rem; box-sizing: border-box;">
+                        </div>
+                        <div>
+                            <label style="display: block; color: #9ca3af; font-size: 0.82rem; margin-bottom: 6px;">Foto Tahap (&lt; 1 MB) *</label>
+                            <input type="file" name="image" required accept="image/jpeg,image/png,image/webp" style="width: 100%; padding: 8px; background: #1a1e21; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; color: #fff; font-size: 0.85rem; box-sizing: border-box;">
+                        </div>
+                        <div style="grid-column: 1 / -1;">
+                            <label style="display: block; color: #9ca3af; font-size: 0.82rem; margin-bottom: 6px;">Deskripsi Tahap *</label>
+                            <textarea name="description" rows="4" required style="width: 100%; padding: 8px 10px; background: #1a1e21; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; color: #fff; font-size: 0.88rem; box-sizing: border-box;">{{ old('description') }}</textarea>
+                        </div>
+                    </div>
+                    <div style="margin-top: 14px; text-align: right;">
+                        <button type="submit" class="btn btn--gold" style="font-size: 0.85rem; padding: 8px 18px;">Simpan Tahap</button>
+                    </div>
+                </form>
+            </details>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px;">
+                @forelse ($facilities as $facility)
                     @php
                         $facilityImageUrl = str_starts_with($facility->image, 'operations/') 
                             ? asset('storage/' . $facility->image) 
                             : asset('images/' . $facility->image);
                     @endphp
-                    <form action="{{ route('admin.operations.update', $facility) }}" method="POST" enctype="multipart/form-data" style="background: #121517; padding: 20px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
-                        @csrf
-                        @method('PUT')
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                    <article style="display: flex; flex-direction: column; background: #121517; padding: 16px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.06);">
+                        <img src="{{ $facilityImageUrl }}" alt="{{ $facility->title }}" style="width: 100%; height: 150px; object-fit: cover; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1);">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px;">
                             <span style="color: var(--color-gold); font-weight: 700; font-size: 0.85rem;">TAHAP {{ $facility->number }}</span>
                             <span style="color: #9ca3af; font-size: 0.8rem;">ID: {{ $facility->id }}</span>
                         </div>
-
-                        <div style="display: grid; grid-template-columns: 160px 1fr; gap: 20px; margin-bottom: 14px;">
-                            <div>
-                                <img src="{{ $facilityImageUrl }}" alt="{{ $facility->title }}" style="width: 100%; height: 110px; object-fit: cover; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1);">
-                                <label style="display: block; color: #9ca3af; font-size: 0.78rem; margin-top: 8px; margin-bottom: 4px;">Ganti Foto (&lt; 1 MB):</label>
-                                <input type="file" name="image" accept="image/*" style="width: 100%; font-size: 0.75rem; color: #fff;">
-                            </div>
-                            <div>
+                        <h3 style="color: #e5e7eb; font-size: 1.1rem; margin: 0 0 8px;">{{ $facility->title }}</h3>
+                        <p style="color: #9ca3af; font-size: 0.85rem; white-space: pre-line; margin: 0 0 14px;">{{ $facility->description }}</p>
+                        <details style="margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08);">
+                            <summary class="btn btn--outline" style="display: inline-flex; cursor: pointer; list-style: none; font-size: 0.82rem; padding: 7px 14px;">Edit Tahap</summary>
+                            <form action="{{ route('admin.operations.update', $facility) }}" method="POST" enctype="multipart/form-data" style="margin-top: 14px;">
+                                @csrf
+                                @method('PUT')
                                 <div style="margin-bottom: 12px;">
                                     <label style="display: block; color: #9ca3af; font-size: 0.82rem; margin-bottom: 4px;">Judul Tahap *</label>
-                                    <input type="text" name="title" value="{{ old('title', $facility->title) }}" required style="width: 100%; padding: 8px 10px; background: #1a1e21; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; color: #fff; font-size: 0.9rem; box-sizing: border-box;">
+                                    <input type="text" name="title" value="{{ old('title', $facility->title) }}" required maxlength="255" style="width: 100%; padding: 8px 10px; background: #1a1e21; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; color: #fff; font-size: 0.9rem; box-sizing: border-box;">
                                 </div>
-                                <div>
-                                    <label style="display: block; color: #9ca3af; font-size: 0.82rem; margin-bottom: 4px;">Deskripsi Operasional *</label>
+                                <div style="margin-bottom: 12px;">
+                                    <label style="display: block; color: #9ca3af; font-size: 0.82rem; margin-bottom: 4px;">Deskripsi Tahap *</label>
                                     <textarea name="description" rows="4" required style="width: 100%; padding: 8px 10px; background: #1a1e21; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; color: #fff; font-size: 0.88rem; box-sizing: border-box;">{{ old('description', $facility->description) }}</textarea>
                                 </div>
-                            </div>
-                        </div>
-
-                        <div style="text-align: right;">
-                            <button type="submit" class="btn btn--gold" style="font-size: 0.85rem; padding: 7px 16px;">Perbarui Tahap Ini</button>
-                        </div>
-                    </form>
-                @endforeach
+                                <div style="margin-bottom: 14px;">
+                                    <label style="display: block; color: #9ca3af; font-size: 0.78rem; margin-bottom: 4px;">Ganti Foto (&lt; 1 MB)</label>
+                                    <input type="file" name="image" accept="image/jpeg,image/png,image/webp" style="width: 100%; font-size: 0.75rem; color: #fff;">
+                                </div>
+                                <div style="text-align: right;">
+                                    <button type="submit" class="btn btn--gold" style="font-size: 0.85rem; padding: 7px 16px;">Simpan Perubahan</button>
+                                </div>
+                            </form>
+                        </details>
+                    </article>
+                @empty
+                    <p style="color: #9ca3af;">Belum ada tahap operasional.</p>
+                @endforelse
             </div>
         </div>
 
@@ -196,12 +224,9 @@
                         <input type="text" name="stockpile_address" value="{{ old('stockpile_address', $contact->stockpile_address ?? '') }}" required style="width: 100%; padding: 10px; background: #1a1e21; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; color: #fff; font-size: 0.9rem; box-sizing: border-box;">
                     </div>
                     <div>
-                        <label style="display: block; color: #9ca3af; font-size: 0.82rem; margin-bottom: 6px;">Nomor Telepon (Teks Tampil) *</label>
-                        <input type="text" name="phone" value="{{ old('phone', $contact->phone ?? '') }}" required placeholder="031 – 354 3991" style="width: 100%; padding: 10px; background: #1a1e21; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; color: #fff; font-size: 0.9rem; box-sizing: border-box;">
-                    </div>
-                    <div>
-                        <label style="display: block; color: #9ca3af; font-size: 0.82rem; margin-bottom: 6px;">Nomor Telepon Link (tel:...) *</label>
-                        <input type="text" name="phone_tel" value="{{ old('phone_tel', $contact->phone_tel ?? '') }}" required placeholder="+62313543991" style="width: 100%; padding: 10px; background: #1a1e21; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; color: #fff; font-size: 0.9rem; box-sizing: border-box;">
+                        <label style="display: block; color: #9ca3af; font-size: 0.82rem; margin-bottom: 6px;">Nomor Telepon (format lokal) *</label>
+                        <input type="tel" inputmode="tel" name="phone" value="{{ old('phone', $contact->phone ?? '') }}" required placeholder="08123456789" aria-describedby="phone-format-help" style="width: 100%; padding: 10px; background: #1a1e21; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; color: #fff; font-size: 0.9rem; box-sizing: border-box;">
+                        <small id="phone-format-help" style="display: block; color: #8b9296; font-size: 0.75rem; margin-top: 5px;">Masukkan nomor lokal yang diawali 0. Kode +62 untuk tautan telepon dibuat otomatis.</small>
                     </div>
                     <div>
                         <label style="display: block; color: #9ca3af; font-size: 0.82rem; margin-bottom: 6px;">Nomor Fax</label>

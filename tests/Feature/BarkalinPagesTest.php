@@ -6,6 +6,7 @@ use App\Models\ClientPartner;
 use App\Models\CompanyContact;
 use App\Models\Facility;
 use App\Models\User;
+use Database\Seeders\FacilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
@@ -23,6 +24,9 @@ class BarkalinPagesTest extends TestCase
         $response = $this->get(route('home'));
         $response->assertStatus(200);
         $response->assertSee('CV Barkalin Artha Prima');
+        $response->assertSee('Bergerak Bersama Membangun Energi untuk');
+        $response->assertSee('Tahun berdiri');
+        $response->assertSee('Kegiatan utama');
         $response->assertSee('High Grade');
         $response->assertSee('Medium Grade');
         $response->assertSee('Low Grade');
@@ -96,6 +100,8 @@ class BarkalinPagesTest extends TestCase
 
     public function test_admin_can_access_dashboard_when_logged_in(): void
     {
+        $this->seed(FacilitySeeder::class);
+
         $user = User::create([
             'name'     => 'Admin Test',
             'email'    => 'admin@barkalin.com',
@@ -105,6 +111,41 @@ class BarkalinPagesTest extends TestCase
         $response = $this->actingAs($user)->get(route('admin.dashboard'));
         $response->assertStatus(200);
         $response->assertSee('Barkalin Management');
+        $response->assertSee('Tambah Tahap');
+        $response->assertSee('Edit Tahap');
+        $response->assertDontSee('name="phone_tel"', false);
+    }
+
+    public function test_admin_can_add_an_operation_stage(): void
+    {
+        Storage::fake('public');
+        $this->seed(FacilitySeeder::class);
+
+        $user = User::create([
+            'name'     => 'Admin Test',
+            'email'    => 'admin@barkalin.com',
+            'password' => Hash::make('admin123'),
+        ]);
+
+        $response = $this->actingAs($user)->post(route('admin.operations.store'), [
+            'title'       => 'Quality Check',
+            'description' => 'Material diperiksa sebelum pengiriman.',
+            'image'       => new UploadedFile(
+                public_path('images/barkalin-hero.jpg'),
+                'quality-check.jpg',
+                'image/jpeg',
+                null,
+                true
+            ),
+        ]);
+
+        $response->assertRedirect(route('admin.dashboard'));
+        $response->assertSessionHas('success');
+
+        $stage = Facility::where('title', 'Quality Check')->firstOrFail();
+        $this->assertSame('04', $stage->number);
+        $this->assertTrue($stage->active);
+        Storage::disk('public')->assertExists($stage->image);
     }
 
     public function test_partner_logo_validation_under_1mb_succeeds(): void
@@ -167,8 +208,7 @@ class BarkalinPagesTest extends TestCase
         $response = $this->actingAs($user)->put(route('admin.contact.update'), [
             'office_address'    => 'Jl. Baru No. 10, Surabaya',
             'stockpile_address' => 'Jl. Baru Osowilangon No. 99',
-            'phone'             => '031 – 999 8888',
-            'phone_tel'         => '+62319998888',
+            'phone'             => '0812-3456-7890',
             'fax'               => '031 – 999 7777',
             'email'             => 'info@barkalin.com',
         ]);
@@ -176,7 +216,12 @@ class BarkalinPagesTest extends TestCase
         $response->assertRedirect(route('admin.dashboard'));
         $this->assertDatabaseHas('company_contacts', [
             'office_address' => 'Jl. Baru No. 10, Surabaya',
+            'phone'          => '0812-3456-7890',
+            'phone_tel'      => '+6281234567890',
             'email'          => 'info@barkalin.com',
         ]);
+
+        $this->get(route('contact'))
+            ->assertSee('tel:+6281234567890');
     }
 }

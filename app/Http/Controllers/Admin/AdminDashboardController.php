@@ -22,6 +22,38 @@ class AdminDashboardController extends Controller
 
     // ─── OPERATIONS / SERVICES ─────────────────────────────────────────────
 
+    public function storeOperation(Request $request)
+    {
+        $data = $request->validate([
+            'title'       => 'required|string|max:255',
+            'description' => 'required|string',
+            'image'       => 'required|image|mimes:jpeg,png,jpg,webp|max:1024',
+        ], [
+            'image.required' => 'Foto wajib diunggah untuk tahap baru!',
+            'image.max'      => 'Ukuran gambar operasional maksimal 1 MB!',
+            'image.image'    => 'File harus berupa gambar (jpeg, png, jpg, webp)!',
+        ]);
+
+        $image = $request->file('image');
+        if ($image === null) {
+            throw new \LogicException('A new operation stage must include an image.');
+        }
+
+        $lastNumber = Facility::query()
+            ->get(['number'])
+            ->max(static fn (Facility $facility): int => (int) $facility->number);
+
+        $data['number'] = str_pad((string) (($lastNumber ?? 0) + 1), 2, '0', STR_PAD_LEFT);
+        $data['image'] = $image->store('operations', 'public');
+        $data['reverse'] = false;
+        $data['active'] = true;
+
+        $facility = Facility::create($data);
+
+        return redirect()->route('admin.dashboard')
+            ->with('success', 'Tahap ' . $facility->number . ' berhasil ditambahkan!');
+    }
+
     public function updateOperation(Request $request, Facility $facility)
     {
         $request->validate([
@@ -89,14 +121,35 @@ class AdminDashboardController extends Controller
 
     public function updateContact(Request $request)
     {
+        $localPhoneRule = static function (string $attribute, mixed $value, \Closure $fail): void {
+            if (!is_string($value)) {
+                return;
+            }
+
+            $digits = preg_replace('/\D+/', '', $value);
+            if (
+                preg_match('/^0[0-9\s().\-–—]{7,49}$/u', $value) !== 1
+                || $digits === null
+                || preg_match('/^0[0-9]{7,14}$/', $digits) !== 1
+            ) {
+                $fail('Nomor telepon harus menggunakan format lokal, contoh 08123456789.');
+            }
+        };
+
         $data = $request->validate([
             'office_address'    => 'required|string|max:255',
             'stockpile_address' => 'required|string|max:255',
-            'phone'             => 'required|string|max:50',
-            'phone_tel'         => 'required|string|max:50',
+            'phone'             => ['required', 'string', 'max:50', $localPhoneRule],
             'fax'               => 'nullable|string|max:50',
             'email'             => 'required|email|max:150',
         ]);
+
+        $phoneDigits = preg_replace('/\D+/', '', $data['phone']);
+        if ($phoneDigits === null) {
+            throw new \RuntimeException('Unable to normalize the validated phone number.');
+        }
+
+        $data['phone_tel'] = '+62' . substr($phoneDigits, 1);
 
         $contact = CompanyContact::first();
         if ($contact) {
