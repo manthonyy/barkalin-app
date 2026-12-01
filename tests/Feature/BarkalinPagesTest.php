@@ -10,6 +10,7 @@ use Database\Seeders\FacilitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -32,7 +33,27 @@ class BarkalinPagesTest extends TestCase
         $response->assertSee('Low Grade');
         $response->assertSee('CJ CheilJedang');
         $response->assertSee('Wings Surya');
+        $response->assertDontSee('data-client-carousel', false);
         $response->assertDontSee('Bisnis Kami');
+    }
+
+    public function test_home_page_shows_all_partners_in_a_carousel_without_pagination(): void
+    {
+        foreach (range(1, 5) as $order) {
+            ClientPartner::create([
+                'name' => 'Partner ' . $order,
+                'logo' => 'partner-' . $order . '.png',
+                'sort_order' => $order,
+                'active' => true,
+            ]);
+        }
+
+        $response = $this->get(route('home'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Partner 5');
+        $response->assertSee('data-client-carousel', false);
+        $response->assertDontSee('Pagination Navigation', false);
     }
 
     public function test_about_page_returns_successful_response(): void
@@ -60,6 +81,73 @@ class BarkalinPagesTest extends TestCase
         $response->assertSee('Mining');
         $response->assertSee('Shipment');
         $response->assertSee('Stockpile');
+        $response->assertSee('<article class="operations-activity" data-reveal>', false);
+        $response->assertSee('<article class="operations-activity operations-activity--reverse" data-reveal>', false);
+        $this->assertFalse(Schema::hasColumn('facilities', 'reverse'));
+    }
+
+    public function test_admin_partner_list_keeps_pagination(): void
+    {
+        foreach (range(1, 5) as $order) {
+            ClientPartner::create([
+                'name' => 'Admin Partner ' . $order,
+                'logo' => 'admin-partner-' . $order . '.png',
+                'sort_order' => $order,
+                'active' => true,
+            ]);
+        }
+
+        $user = User::create([
+            'name'     => 'Admin Test',
+            'email'    => 'admin@barkalin.com',
+            'password' => Hash::make('admin123'),
+        ]);
+
+        $response = $this->actingAs($user)->get(route('admin.dashboard'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Pagination Navigation', false);
+        $response->assertSee('Admin Partner 4');
+        $response->assertDontSee('Admin Partner 5');
+    }
+
+    public function test_admin_can_search_partners_and_keep_search_when_paginating(): void
+    {
+        foreach (range(1, 5) as $order) {
+            ClientPartner::create([
+                'name' => 'Partner ' . $order,
+                'logo' => 'partner-' . $order . '.png',
+                'industry' => 'Coal',
+                'sort_order' => $order,
+                'active' => true,
+            ]);
+        }
+
+        ClientPartner::create([
+            'name' => 'Coal Logistics',
+            'logo' => 'coal-logistics.png',
+            'industry' => 'Energy',
+            'sort_order' => 6,
+            'active' => true,
+        ]);
+
+        $user = User::create([
+            'name'     => 'Admin Test',
+            'email'    => 'admin@barkalin.com',
+            'password' => Hash::make('admin123'),
+        ]);
+
+        $response = $this->actingAs($user)->get(route('admin.dashboard', [
+            'partner_search' => 'Coal',
+            'page' => 2,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertSee('value="Coal"', false);
+        $response->assertSee('Partner 5');
+        $response->assertSee('Coal Logistics');
+        $response->assertSee('partner_search=Coal', false);
+        $response->assertDontSee('Partner 1');
     }
 
     public function test_contact_page_returns_successful_response(): void

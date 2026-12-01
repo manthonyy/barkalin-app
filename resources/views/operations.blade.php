@@ -37,7 +37,7 @@
                     ? asset('storage/' . $facility->image) 
                     : asset('images/' . $facility->image);
             @endphp
-            <article class="operations-activity{{ $facility->reverse ? ' operations-activity--reverse' : '' }}" data-reveal>
+            <article class="operations-activity{{ (int) $facility->number % 2 === 0 ? ' operations-activity--reverse' : '' }}" data-reveal>
                 <div class="operations-activity__image">
                     <img src="{{ $facilityImageUrl }}" alt="{{ $facility->title }}" loading="lazy">
                     <span>{{ $facility->number }}</span>

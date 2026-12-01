@@ -6,18 +6,33 @@ use App\Http\Controllers\Controller;
 use App\Models\ClientPartner;
 use App\Models\CompanyContact;
 use App\Models\Facility;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class AdminDashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $validated = $request->validate([
+            'partner_search' => ['nullable', 'string', 'max:255'],
+        ]);
+        $partnerSearch = trim($validated['partner_search'] ?? '');
+
         $facilities = Facility::orderBy('number')->get();
-        $partners = ClientPartner::orderBy('id')->paginate(4);
+        $partnerQuery = ClientPartner::query()->orderBy('id');
+
+        if ($partnerSearch !== '') {
+            $partnerQuery->where(function (Builder $query) use ($partnerSearch): void {
+                $query->where('name', 'like', '%' . $partnerSearch . '%')
+                    ->orWhere('industry', 'like', '%' . $partnerSearch . '%');
+            });
+        }
+
+        $partners = $partnerQuery->paginate(4)->withQueryString();
         $contact = CompanyContact::first();
 
-        return view('admin.dashboard', compact('facilities', 'partners', 'contact'));
+        return view('admin.dashboard', compact('facilities', 'partners', 'contact', 'partnerSearch'));
     }
 
     // ─── OPERATIONS / SERVICES ─────────────────────────────────────────────
@@ -45,7 +60,6 @@ class AdminDashboardController extends Controller
 
         $data['number'] = str_pad((string) (($lastNumber ?? 0) + 1), 2, '0', STR_PAD_LEFT);
         $data['image'] = $image->store('operations', 'public');
-        $data['reverse'] = false;
         $data['active'] = true;
 
         $facility = Facility::create($data);

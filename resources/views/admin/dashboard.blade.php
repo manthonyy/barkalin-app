@@ -74,6 +74,25 @@
                 </div>
             </form>
 
+            <form class="admin-partner-search" action="{{ route('admin.dashboard') }}" method="GET" role="search">
+                <label class="admin-partner-search__label" for="partner-search">Cari partner</label>
+                <div class="admin-partner-search__controls">
+                    <input
+                        id="partner-search"
+                        type="search"
+                        name="partner_search"
+                        value="{{ $partnerSearch }}"
+                        maxlength="255"
+                        placeholder="Nama perusahaan atau sektor industri"
+                    >
+                    <button class="admin-partner-search__submit" type="submit">Cari</button>
+                    @if ($partnerSearch !== '')
+                        <a class="admin-partner-search__clear" href="{{ route('admin.dashboard') }}">Hapus pencarian</a>
+                    @endif
+                </div>
+                <p class="admin-partner-search__hint">Cari berdasarkan nama partner atau sektor industri.</p>
+            </form>
+
             {{-- Tabel List Partner + Pagination --}}
             <div style="overflow-x: auto;">
                 <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
@@ -112,7 +131,9 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" style="padding: 24px; text-align: center; color: #6b7280;">Belum ada partner terdaftar.</td>
+                                <td colspan="4" style="padding: 24px; text-align: center; color: #6b7280;">
+                                    {{ $partnerSearch !== '' ? 'Tidak ada partner yang cocok dengan pencarian.' : 'Belum ada partner terdaftar.' }}
+                                </td>
                             </tr>
                         @endforelse
                     </tbody>

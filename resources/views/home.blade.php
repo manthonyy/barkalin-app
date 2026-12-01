@@ -105,7 +105,7 @@
                         ? asset('storage/' . $activity->image) 
                         : asset('images/' . $activity->image);
                 @endphp
-                <article class="home-activity{{ $activity->reverse ? ' home-activity--reverse' : '' }}">
+                <article class="home-activity{{ (int) $activity->number % 2 === 0 ? ' home-activity--reverse' : '' }}">
                     <img
                         src="{{ $activityImageUrl }}"
                         alt="{{ $activity->title }}"
@@ -152,7 +152,15 @@
             <span class="eyebrow">OUR CLIENTS</span>
             <h2>Trusted by Leading Companies</h2>
         </div>
-        <div class="home-client-list" aria-label="Logo klien">
+        <div
+            class="home-client-list{{ $clientPartners->count() > 4 ? ' home-client-list--carousel' : '' }}"
+            aria-label="Logo klien"
+            @if ($clientPartners->count() > 4)
+                data-client-carousel
+                role="region"
+                tabindex="0"
+            @endif
+        >
             @foreach ($clientPartners as $client)
                 @php
                     $clientLogoUrl = str_starts_with($client->logo, 'partners/') 
@@ -164,13 +172,6 @@
                 </div>
             @endforeach
         </div>
-
-        {{-- Pagination links --}}
-        @if ($clientPartners->hasPages())
-            <div style="margin-top: 32px; display: flex; justify-content: center;">
-                {{ $clientPartners->links() }}
-            </div>
-        @endif
     </div>
 </section>
 @endsection

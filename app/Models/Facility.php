@@ -14,13 +14,11 @@ class Facility extends Model
         'number',
         'title',
         'image',
-        'reverse',
         'description',
         'active',
     ];
 
     protected $casts = [
-        'reverse' => 'boolean',
         'active' => 'boolean',
     ];
 }

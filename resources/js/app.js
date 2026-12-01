@@ -69,6 +69,61 @@ if (
     updateNavbar();
 }
 
+const clientCarousel = document.querySelector('[data-client-carousel]');
+
+if (clientCarousel instanceof HTMLElement) {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const firstClient = clientCarousel.querySelector('.home-client-logo');
+    let carouselTimer;
+
+    const stopCarousel = () => {
+        window.clearInterval(carouselTimer);
+    };
+
+    const advanceCarousel = () => {
+        if (!(firstClient instanceof HTMLElement)) {
+            return;
+        }
+
+        const styles = window.getComputedStyle(clientCarousel);
+        const gap = Number.parseFloat(styles.columnGap) || 0;
+        const step = firstClient.getBoundingClientRect().width + gap;
+        const isAtEnd = clientCarousel.scrollLeft + clientCarousel.clientWidth >= clientCarousel.scrollWidth - 1;
+
+        if (isAtEnd) {
+            clientCarousel.scrollTo({ left: 0, behavior: 'smooth' });
+            return;
+        }
+
+        clientCarousel.scrollBy({ left: step, behavior: 'smooth' });
+    };
+
+    const startCarousel = () => {
+        stopCarousel();
+
+        if (
+            reducedMotion.matches ||
+            clientCarousel.matches(':hover') ||
+            clientCarousel.contains(document.activeElement)
+        ) {
+            return;
+        }
+
+        carouselTimer = window.setInterval(advanceCarousel, 3500);
+    };
+
+    clientCarousel.addEventListener('mouseenter', stopCarousel);
+    clientCarousel.addEventListener('mouseleave', startCarousel);
+    clientCarousel.addEventListener('focusin', stopCarousel);
+    clientCarousel.addEventListener('focusout', (event) => {
+        if (!(event.relatedTarget instanceof Node) || !clientCarousel.contains(event.relatedTarget)) {
+            startCarousel();
+        }
+    });
+    reducedMotion.addEventListener('change', startCarousel);
+    startCarousel();
+}
+
 if (
     'IntersectionObserver' in window &&
     !window.matchMedia('(prefers-reduced-motion: reduce)').matches
