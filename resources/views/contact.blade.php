@@ -76,9 +76,6 @@
                 <a href="mailto:{{ $contact->email ?? config('barkalin.email') }}" class="btn btn--accent" style="justify-content: center;">
                     Kirim Email ke {{ $contact->email ?? config('barkalin.email') }} <span aria-hidden="true">→</span>
                 </a>
-                <a href="tel:{{ $contact->phone_tel ?? config('barkalin.phone_tel') }}" class="btn btn--outline" style="justify-content: center;">
-                    Hubungi via Telepon ({{ $contact->phone ?? config('barkalin.phone') }})
-                </a>
             </div>
         </div>
     </div>

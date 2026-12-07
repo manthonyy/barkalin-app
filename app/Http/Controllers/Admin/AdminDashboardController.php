@@ -35,8 +35,7 @@ class AdminDashboardController extends Controller
         return view('admin.dashboard', compact('facilities', 'partners', 'contact', 'partnerSearch'));
     }
 
-    // ─── OPERATIONS / SERVICES ─────────────────────────────────────────────
-
+    //operations / services
     public function storeOperation(Request $request)
     {
         $data = $request->validate([
@@ -97,8 +96,7 @@ class AdminDashboardController extends Controller
         return redirect()->route('admin.dashboard')->with('success', 'Operasi/Layanan ' . $facility->title . ' berhasil diperbarui!');
     }
 
-    // ─── COMPANY PARTNERS ──────────────────────────────────────────────────
-
+    //company partner
     public function storePartner(Request $request)
     {
         $data = $request->validate([
@@ -131,8 +129,8 @@ class AdminDashboardController extends Controller
         return redirect()->route('admin.dashboard')->with('success', 'Partner berhasil dihapus!');
     }
 
-    // ─── CONTACT INFORMATION ───────────────────────────────────────────────
 
+    //contact info
     public function updateContact(Request $request)
     {
         $localPhoneRule = static function (string $attribute, mixed $value, \Closure $fail): void {

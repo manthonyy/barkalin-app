@@ -16,7 +16,6 @@ return new class extends Migration
             $table->string('number', 10);
             $table->string('title');
             $table->string('image');
-            $table->boolean('reverse')->default(false);
             $table->text('description');
             $table->boolean('active')->default(true);
             $table->timestamps();

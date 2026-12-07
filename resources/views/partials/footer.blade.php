@@ -11,7 +11,7 @@
 <footer class="footer">
     <div class="container footer__grid">
         <div>
-            <a class="footer__brand home-footer__brand" href="{{ route('home') }}">
+            <a class="footer__brand home-footer__brand" href="{{ route('admin.dashboard') }}">
                 <img src="{{ asset('images/barkalin-logo.png') }}" alt="{{ config('barkalin.name') }}">
             </a>
             <p class="footer__muted">Kegiatan usaha di bidang pertambangan dan energi{{ config('barkalin.founded') ? ', didirikan pada ' . config('barkalin.founded') : '' }}.</p>
